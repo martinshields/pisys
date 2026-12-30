@@ -38,8 +38,7 @@ services:
       - PUID=1000
       - PGID=1000
     volumes:
-      - /mnt/storage/downloads/torrents:/downloads
-      - /mnt/storage/medialibrary:/media
+      - /mnt/storage:/data
       - ./deluge-config:/config
     restart: unless-stopped
 
@@ -68,8 +67,7 @@ services:
       - PGID=1000
     volumes:
       - ./sonarr-config:/config
-      - /mnt/storage/downloads:/downloads
-      - /mnt/storage/medialibrary:/media
+      - /mnt/storage:/data
     restart: unless-stopped
 
   radarr:
@@ -83,8 +81,7 @@ services:
       - PGID=1000
     volumes:
       - ./radarr-config:/config
-      - /mnt/storage/downloads:/downloads
-      - /mnt/storage/medialibrary:/media
+      - /mnt/storage:/data
     restart: unless-stopped
 
   prowlarr:

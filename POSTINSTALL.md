@@ -43,8 +43,8 @@ Replace `YOUR_IP` with your Raspberry Pi's IP address.
 ### Configure Downloads
 
 1. Go to **Preferences** → **Downloads**
-2. Set **Download to**: `/downloads` (already mapped to `/mnt/storage/downloads/torrents`)
-3. Enable **Move completed to**: `/downloads/complete` (optional)
+2. Set **Download to**: `/data/downloads/torrents` (`/data` is `/mnt/storage` on the Pi)
+3. Enable **Move completed to**: `/data/downloads/torrents/complete` (optional)
 4. Click **Apply**
 
 ### Enable Label Plugin (Required for Sonarr/Radarr categories)
@@ -119,7 +119,7 @@ Prowlarr manages all indexers (torrent sites) and automatically syncs them to So
 
 1. Go to **Settings** → **Media Management**
 2. Click **Add Root Folder**
-3. Enter: `/media/tv`
+3. Enter: `/data/medialibrary/tv`
 4. Click **OK**
 
 ### Configure Download Client (Deluge)
@@ -166,7 +166,7 @@ Prowlarr manages all indexers (torrent sites) and automatically syncs them to So
 
 1. Go to **Settings** → **Media Management**
 2. Click **Add Root Folder**
-3. Enter: `/media/movies`
+3. Enter: `/data/medialibrary/movies`
 4. Click **OK**
 
 ### Configure Download Client (Deluge)
@@ -250,7 +250,7 @@ Prowlarr manages all indexers (torrent sites) and automatically syncs them to So
 1. Go to **Sonarr** (http://YOUR_IP:8989)
 2. Click **Add New** (Series)
 3. Search for a popular show (e.g., "South Park")
-4. Click on the show → Select **Root Folder**: `/media/tv`
+4. Click on the show → Select **Root Folder**: `/data/medialibrary/tv`
 5. Choose quality profile and click **Add**
 6. Go to the show's page → Click **Search** (magnifying glass icon)
 7. Select an episode → Click **Manual Search** or **Automatic Search**
@@ -259,7 +259,7 @@ Prowlarr manages all indexers (torrent sites) and automatically syncs them to So
 **Monitor Progress:**
 - Check **Sonarr** → **Activity** → **Queue** to see download progress
 - Check **Deluge** to see the torrent downloading
-- Once complete, Sonarr will move it to `/media/tv/Show Name/Season XX/`
+- Once complete, Sonarr will move it to `/data/medialibrary/tv/Show Name/Season XX/`
 - **Jellyfin** will automatically detect and add the new episode
 
 ### Test Movie Download
@@ -267,14 +267,14 @@ Prowlarr manages all indexers (torrent sites) and automatically syncs them to So
 1. Go to **Radarr** (http://YOUR_IP:7878)
 2. Click **Add New** (Movie)
 3. Search for a movie
-4. Select **Root Folder**: `/media/movies`
+4. Select **Root Folder**: `/data/medialibrary/movies`
 5. Choose quality profile and click **Add and Search**
 6. Select a release from the results
 
 **Monitor Progress:**
 - Check **Radarr** → **Activity** → **Queue**
 - Check **Deluge** to see the torrent downloading
-- Once complete, Radarr will move it to `/media/movies/Movie Name (Year)/`
+- Once complete, Radarr will move it to `/data/medialibrary/movies/Movie Name (Year)/`
 - **Jellyfin** will automatically detect and add the new movie
 
 ---
@@ -294,7 +294,7 @@ Prowlarr manages all indexers (torrent sites) and automatically syncs them to So
 3. Search for your movie
 4. Click on the movie from search results
 5. Configure:
-   - **Root Folder**: `/media/movies`
+   - **Root Folder**: `/data/medialibrary/movies`
    - **Quality Profile**: Your preference (e.g., HD-1080p)
    - **Monitor**: Yes
 6. Click **Add and Search**
@@ -303,7 +303,7 @@ Prowlarr manages all indexers (torrent sites) and automatically syncs them to So
 - Radarr searches all your indexers (via Prowlarr)
 - Sends the best release to Deluge automatically
 - Monitors the download progress
-- **Automatically imports** the file to `/media/movies/Movie Name (Year)/`
+- **Automatically imports** the file to `/data/medialibrary/movies/Movie Name (Year)/`
 - Jellyfin picks it up automatically
 
 ### ✅ Correct Workflow for TV Shows (Sonarr)
@@ -313,7 +313,7 @@ Prowlarr manages all indexers (torrent sites) and automatically syncs them to So
 3. Search for your TV show
 4. Click on the show from search results
 5. Configure:
-   - **Root Folder**: `/media/tv`
+   - **Root Folder**: `/data/medialibrary/tv`
    - **Quality Profile**: Your preference
    - **Monitor**: Choose what to monitor (All Episodes, Future Episodes, etc.)
    - **Season Folder**: Yes (recommended)
@@ -322,7 +322,7 @@ Prowlarr manages all indexers (torrent sites) and automatically syncs them to So
 **What happens:**
 - Sonarr monitors for new episodes
 - Automatically searches and downloads new episodes as they air
-- **Automatically imports** episodes to `/media/tv/Show Name/Season XX/`
+- **Automatically imports** episodes to `/data/medialibrary/tv/Show Name/Season XX/`
 - Jellyfin picks them up automatically
 
 ### 🔧 What To Do If You Already Downloaded Through Deluge
@@ -331,7 +331,7 @@ If you've already downloaded something directly through Deluge:
 
 1. **Add the movie/show to Radarr/Sonarr first** (follow steps above)
 2. Go to Radarr/Sonarr → **Wanted** → **Manual Import**
-3. Select `/downloads/torrents/movies` or `/downloads/torrents/tv`
+3. Select `/data/downloads/torrents/movies` or `/data/downloads/torrents/tv`
 4. The app will scan and show available files
 5. Click **Import** on the files you want
 6. Wait a few minutes, then refresh Jellyfin
@@ -345,7 +345,7 @@ If you've already downloaded something directly through Deluge:
 | ❌ Wrong Way | ✅ Right Way |
 |-------------|-------------|
 | Open Deluge → Add torrent directly | Open Radarr/Sonarr → Add content → Let it handle the download |
-| Download completes → File sits in `/downloads/` | Download completes → Automatically imported to `/media/` |
+| Download completes → File sits in `/data/downloads/torrents/` | Download completes → Automatically imported to `/data/medialibrary/` |
 | Jellyfin never sees it | Jellyfin automatically scans and adds it |
 | Manual work required | Fully automated |
 
