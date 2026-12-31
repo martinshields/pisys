@@ -82,11 +82,8 @@ docker compose up -d
 This will download and start all containers:
 - gluetun (VPN)
 - deluge (Torrent client)
+- holyarrs (Movies and TV shows)
 - jellyfin (Media server)
-- sonarr (TV shows)
-- radarr (Movies)
-- prowlarr (Indexer manager)
-- portainer (Docker UI)
 - watchtower (Auto-updater)
 - pihole (Ad-blocker)
 
@@ -114,25 +111,23 @@ Then access the services:
 | Service   | URL                              |
 |-----------|----------------------------------|
 | Jellyfin  | http://YOUR_IP:8096              |
-| Sonarr    | http://YOUR_IP:8989              |
-| Radarr    | http://YOUR_IP:7878              |
-| Prowlarr  | http://YOUR_IP:9696              |
-| Portainer | http://YOUR_IP:9000              |
+| HolyArrs  | http://YOUR_IP:6262              |
 | Pi-hole   | http://YOUR_IP/admin             |
 | Deluge    | http://YOUR_IP:8112              |
 
 Replace `YOUR_IP` with your Raspberry Pi's IP address.
+
+**Important:** Open HolyArrs right away and create the owner account. There is no default password, and the first visitor becomes the owner.
 
 ## Step 8: Complete Service Configuration
 
 Follow the detailed setup instructions in **[POSTINSTALL.md](POSTINSTALL.md)** to:
 
 1. Configure Deluge (change default password)
-2. Set up Prowlarr with indexers
-3. Connect Prowlarr to Sonarr and Radarr
-4. Configure download clients in Sonarr/Radarr
-5. Add media libraries to Jellyfin
-6. Test your first download
+2. Set up HolyArrs folders and indexers
+3. Connect HolyArrs to Deluge
+4. Add media libraries to Jellyfin
+5. Test your first download
 
 ## Quick Commands Reference
 
@@ -198,6 +193,14 @@ docker logs <container_name>
 docker logs gluetun
 ```
 
+### HolyArrs and Deluge both lost their network
+Both share gluetun's network. If gluetun is recreated on its own, they stay attached to the old one.
+```bash
+cd /opt/media-docker
+docker compose rm -sf gluetun deluge holyarrs
+docker compose up -d
+```
+
 ### Permission issues
 ```bash
 # Verify you're in the correct groups
@@ -236,7 +239,7 @@ curl ifconfig.me
 ## Next Steps
 
 1. Read **[POSTINSTALL.md](POSTINSTALL.md)** for detailed service configuration
-2. Add your first TV show/movie via Sonarr/Radarr
+2. Add your first TV show/movie via HolyArrs
 3. Configure automatic notifications (optional)
 4. Set up remote access (optional)
 

@@ -29,9 +29,7 @@ cat > "$OUTPUT_FILE" << EOF
     <DT><H3 ADD_DATE="$(date +%s)" LAST_MODIFIED="$(date +%s)">rpi_services</H3>
     <DL><p>
         <DT><A HREF="http://${LOCAL_IP}:8096" ADD_DATE="$(date +%s)">Jellyfin</A>
-        <DT><A HREF="http://${LOCAL_IP}:8989" ADD_DATE="$(date +%s)">Sonarr</A>
-        <DT><A HREF="http://${LOCAL_IP}:7878" ADD_DATE="$(date +%s)">Radarr</A>
-        <DT><A HREF="http://${LOCAL_IP}:9000" ADD_DATE="$(date +%s)">Portainer</A>
+        <DT><A HREF="http://${LOCAL_IP}:6262" ADD_DATE="$(date +%s)">HolyArrs</A>
         <DT><A HREF="http://${LOCAL_IP}/admin" ADD_DATE="$(date +%s)">Pi-hole</A>
         <DT><A HREF="http://${LOCAL_IP}:8112" ADD_DATE="$(date +%s)">Deluge</A>
     </DL><p>
@@ -46,8 +44,6 @@ echo "  Chrome:  Bookmarks > Bookmark Manager > ⋮ > Import Bookmarks"
 echo ""
 echo "Services included:"
 echo "  - Jellyfin:   http://${LOCAL_IP}:8096"
-echo "  - Sonarr:     http://${LOCAL_IP}:8989"
-echo "  - Radarr:     http://${LOCAL_IP}:7878"
-echo "  - Portainer:  http://${LOCAL_IP}:9000"
+echo "  - HolyArrs:   http://${LOCAL_IP}:6262"
 echo "  - Pi-hole:    http://${LOCAL_IP}/admin"
 echo "  - Deluge:     http://${LOCAL_IP}:8112"

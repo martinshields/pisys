@@ -5,11 +5,9 @@ This guide walks you through configuring your media server stack after running t
 ## Table of Contents
 1. [Access URLs](#access-urls)
 2. [Deluge Setup](#1-deluge-setup)
-3. [Prowlarr Setup](#2-prowlarr-setup)
-4. [Sonarr Setup](#3-sonarr-setup)
-5. [Radarr Setup](#4-radarr-setup)
-6. [Jellyfin Setup](#5-jellyfin-setup)
-7. [Testing the Setup](#6-testing-the-setup)
+3. [HolyArrs Setup](#2-holyarrs-setup)
+4. [Jellyfin Setup](#3-jellyfin-setup)
+5. [Testing the Setup](#4-testing-the-setup)
 
 ---
 
@@ -17,15 +15,14 @@ This guide walks you through configuring your media server stack after running t
 
 After starting the Docker stack, access your services at:
 
-- **Prowlarr**: http://YOUR_IP:9696 (Indexer manager)
-- **Sonarr**: http://YOUR_IP:8989 (TV show automation)
-- **Radarr**: http://YOUR_IP:7878 (Movie automation)
+- **HolyArrs**: http://YOUR_IP:6262 (Movie and TV automation)
 - **Deluge**: http://YOUR_IP:8112 (Torrent client)
 - **Jellyfin**: http://YOUR_IP:8096 (Media server)
 - **Pi-hole**: http://YOUR_IP/admin (DNS/Ad-blocker)
-- **Portainer**: http://YOUR_IP:9000 (Docker management)
 
 Replace `YOUR_IP` with your Raspberry Pi's IP address.
+
+**Do this first:** open HolyArrs and create the owner account. There is no default password, and the first visitor becomes the owner.
 
 ---
 
@@ -47,161 +44,71 @@ Replace `YOUR_IP` with your Raspberry Pi's IP address.
 3. Enable **Move completed to**: `/data/downloads/torrents/complete` (optional)
 4. Click **Apply**
 
-### Enable Label Plugin (Required for Sonarr/Radarr categories)
+### Enable Label Plugin (Required for HolyArrs)
 
 1. Go to **Preferences** → **Plugins**
 2. Enable **Label** plugin
 3. Click **OK**
 4. Restart Deluge if prompted
 
+### Attach the Web UI to Its Daemon
+
+HolyArrs talks to Deluge through its Web UI, which must be connected to the Deluge daemon. To make that survive restarts:
+
+1. Stop Deluge: `cd /opt/media-docker && docker compose stop deluge`
+2. Copy the long ID of the `127.0.0.1` host from `deluge-config/hostlist.conf`
+3. In `deluge-config/web.conf`, set `"default_daemon"` to that ID
+4. Start Deluge: `docker compose start deluge`
+
 ---
 
-## 2. Prowlarr Setup
+## 2. HolyArrs Setup
 
-Prowlarr manages all indexers (torrent sites) and automatically syncs them to Sonarr and Radarr.
+HolyArrs finds, downloads and organizes movies and TV shows. It replaces Sonarr, Radarr and Prowlarr. Full docs: https://docs.holyarrs.com
 
-### Initial Setup
+### First Run
 
-1. Navigate to **http://YOUR_IP:9696**
-2. Complete the initial setup wizard
-3. Set authentication if desired (Settings → General → Authentication)
+1. Navigate to **http://YOUR_IP:6262** and create the owner account
+2. **Parts**: choose **Start fresh** and turn on movies and TV shows, or **Import from my apps** to bring titles over from Sonarr and Radarr
+3. **Folders**:
+   - Movies: `/data/medialibrary/movies`
+   - TV shows: `/data/medialibrary/tv`
 
-### Connect Sonarr
+Library folders can't sit inside each other, so don't use `/data/medialibrary` itself.
 
-1. Go to **Settings** → **Apps** → **Add Application** → **Sonarr**
+### Connect Deluge
+
+1. Go to **Settings** → **Downloaders** → **Add a Downloader**
 2. Configure:
-   - **Prowlarr Server**: `http://YOUR_IP:9696`
-   - **Sonarr Server**: `http://YOUR_IP:8989`
-   - **API Key**: Get from Sonarr (Settings → General → Security → API Key)
-   - **Sync Level**: `Full Sync` or `Add and Remove Only`
-3. Click **Test** to verify connection
-4. Click **Save**
-
-### Connect Radarr
-
-1. Go to **Settings** → **Apps** → **Add Application** → **Radarr**
-2. Configure:
-   - **Prowlarr Server**: `http://YOUR_IP:9696`
-   - **Radarr Server**: `http://YOUR_IP:7878`
-   - **API Key**: Get from Radarr (Settings → General → Security → API Key)
-   - **Sync Level**: `Full Sync` or `Add and Remove Only`
-3. Click **Test** to verify connection
-4. Click **Save**
+   - **Which app**: Deluge
+   - **Address**: `http://localhost:8112` (HolyArrs and Deluge share gluetun's network)
+   - **Password**: Your Deluge Web UI password (no username)
+   - **Reach the local network**: On
+3. Click **Save**, then **Test**. It should say **Working**
 
 ### Add Indexers
 
-1. Go to **Indexers** → **Add Indexer**
-2. Search for and add popular free indexers:
-   - **1337x** - Movies & TV (no account needed)
-   - **The Pirate Bay** - Movies & TV (no account needed)
-   - **EZTV** - TV shows (no account needed)
-   - **YTS** - Movies (no account needed)
-   - **TorrentGalaxy** - Movies & TV (no account needed)
-
-3. For each indexer:
-   - Click on the indexer name
-   - Click **Test** to verify it works
-   - Click **Save**
-
-4. **Important**: Once indexers are added, they will automatically sync to Sonarr and Radarr within a few minutes!
-
----
-
-## 3. Sonarr Setup
-
-### Initial Setup
-
-1. Navigate to **http://YOUR_IP:8989**
-2. Complete the setup wizard
-3. Set authentication if desired (Settings → General → Authentication)
-
-### Add Root Folder
-
-1. Go to **Settings** → **Media Management**
-2. Click **Add Root Folder**
-3. Enter: `/data/medialibrary/tv`
-4. Click **OK**
-
-### Configure Download Client (Deluge)
-
-1. Go to **Settings** → **Download Clients**
-2. Click **+** to add a new download client
-3. Select **Deluge**
-4. Configure:
-   - **Name**: `Deluge`
-   - **Host**: `YOUR_IP` (or `192.168.X.X`)
-   - **Port**: `8112`
-   - **Password**: Your Deluge password
-   - **Category**: `tv` (optional, helps organize downloads)
-5. Click **Test** to verify connection
-6. Click **Save**
-
-### Verify Indexers
-
 1. Go to **Settings** → **Indexers**
-2. You should see indexers automatically synced from Prowlarr
-3. If not, wait a few minutes or trigger a sync in Prowlarr
+2. Add the built-in sites you want. These need no account:
+   - **Knaben**, **The Pirate Bay**, **LimeTorrents** - Movies & TV
+   - **EZTV** - TV shows
+   - **YTS** - Movies
+
+**1337x** is also built in, but its bot check blocked HolyArrs when this was set up.
 
 ### Recommended Settings
 
-1. **Settings** → **Media Management**:
-   - Enable **Rename Episodes**
-   - **Standard Episode Format**: `{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}`
-   - Enable **Unmonitor Deleted Episodes**
+- **Nightly search**: every night HolyArrs searches for up to 20 missing titles, including old episodes. To only pick up new releases, set **Titles to search each night** to `0` and turn off **Search for missing episodes too**
+- **Extra import folders** (Settings → Folders): add `/data/downloads/torrents` so you can import files by hand
+- **Master key** (Settings → Backups → **Download key kit**): keep a copy somewhere safe. Backups don't include it
 
-2. **Settings** → **Profiles**:
-   - Edit the quality profile to match your preferences (1080p recommended)
+### Updating HolyArrs
 
----
-
-## 4. Radarr Setup
-
-### Initial Setup
-
-1. Navigate to **http://YOUR_IP:7878**
-2. Complete the setup wizard
-3. Set authentication if desired (Settings → General → Authentication)
-
-### Add Root Folder
-
-1. Go to **Settings** → **Media Management**
-2. Click **Add Root Folder**
-3. Enter: `/data/medialibrary/movies`
-4. Click **OK**
-
-### Configure Download Client (Deluge)
-
-1. Go to **Settings** → **Download Clients**
-2. Click **+** to add a new download client
-3. Select **Deluge**
-4. Configure:
-   - **Name**: `Deluge`
-   - **Host**: `YOUR_IP` (or `192.168.X.X`)
-   - **Port**: `8112`
-   - **Password**: Your Deluge password
-   - **Category**: `movies` (optional, helps organize downloads)
-5. Click **Test** to verify connection
-6. Click **Save**
-
-### Verify Indexers
-
-1. Go to **Settings** → **Indexers**
-2. You should see indexers automatically synced from Prowlarr
-3. If not, wait a few minutes or trigger a sync in Prowlarr
-
-### Recommended Settings
-
-1. **Settings** → **Media Management**:
-   - Enable **Rename Movies**
-   - **Standard Movie Format**: `{Movie Title} ({Release Year}) {Quality Full}`
-   - Enable **Unmonitor Deleted Movies**
-
-2. **Settings** → **Profiles**:
-   - Edit the quality profile to match your preferences (1080p recommended)
+The version is pinned in `docker-compose.yaml`, so Watchtower doesn't update it. To update, change the image tag and run `docker compose up -d`.
 
 ---
 
-## 5. Jellyfin Setup
+## 3. Jellyfin Setup
 
 ### Initial Setup
 
@@ -243,133 +150,53 @@ Prowlarr manages all indexers (torrent sites) and automatically syncs them to So
 
 ---
 
-## 6. Testing the Setup
+## 4. Testing the Setup
 
-### Test TV Show Download
-
-1. Go to **Sonarr** (http://YOUR_IP:8989)
-2. Click **Add New** (Series)
-3. Search for a popular show (e.g., "South Park")
-4. Click on the show → Select **Root Folder**: `/data/medialibrary/tv`
-5. Choose quality profile and click **Add**
-6. Go to the show's page → Click **Search** (magnifying glass icon)
-7. Select an episode → Click **Manual Search** or **Automatic Search**
-8. Select a release and click **Grab**
+1. In **HolyArrs**, open **Search** and type a movie or show name
+2. Open it and click **Add**
+3. Check the **Library folder** and quality rules
+4. Leave **Search when added** ticked and click **Add to Library**
 
 **Monitor Progress:**
-- Check **Sonarr** → **Activity** → **Queue** to see download progress
+- Check **Downloads** in HolyArrs: the row goes from Queued to Downloading to Importing
 - Check **Deluge** to see the torrent downloading
-- Once complete, Sonarr will move it to `/data/medialibrary/tv/Show Name/Season XX/`
-- **Jellyfin** will automatically detect and add the new episode
+- Once complete, HolyArrs adds it to `/data/medialibrary/movies` or `/data/medialibrary/tv`
+- **Jellyfin** will automatically detect and add it
 
-### Test Movie Download
-
-1. Go to **Radarr** (http://YOUR_IP:7878)
-2. Click **Add New** (Movie)
-3. Search for a movie
-4. Select **Root Folder**: `/data/medialibrary/movies`
-5. Choose quality profile and click **Add and Search**
-6. Select a release from the results
-
-**Monitor Progress:**
-- Check **Radarr** → **Activity** → **Queue**
-- Check **Deluge** to see the torrent downloading
-- Once complete, Radarr will move it to `/data/medialibrary/movies/Movie Name (Year)/`
-- **Jellyfin** will automatically detect and add the new movie
+To pick a release yourself, open the title and click **Choose a release**.
 
 ---
 
 ## Important: Proper Download Workflow
 
-### ⚠️ Common Mistake: Downloading Directly Through Deluge
+Always add movies and shows in HolyArrs, not directly in Deluge. HolyArrs only watches its own downloads, so anything added directly in Deluge stays in the downloads folder and never reaches Jellyfin.
 
-**Problem:** If you download content directly through Deluge (without adding it to Radarr/Sonarr first), it will stay in the downloads folder and won't appear in Jellyfin. This is because Radarr/Sonarr don't know they should import it.
+### If You Already Downloaded Through Deluge
 
-**Solution:** Always use Radarr/Sonarr to manage your downloads, not Deluge directly.
-
-### ✅ Correct Workflow for Movies (Radarr)
-
-1. **Open Radarr** (http://YOUR_IP:7878)
-2. Click **Add New** (the + icon)
-3. Search for your movie
-4. Click on the movie from search results
-5. Configure:
-   - **Root Folder**: `/data/medialibrary/movies`
-   - **Quality Profile**: Your preference (e.g., HD-1080p)
-   - **Monitor**: Yes
-6. Click **Add and Search**
-
-**What happens:**
-- Radarr searches all your indexers (via Prowlarr)
-- Sends the best release to Deluge automatically
-- Monitors the download progress
-- **Automatically imports** the file to `/data/medialibrary/movies/Movie Name (Year)/`
-- Jellyfin picks it up automatically
-
-### ✅ Correct Workflow for TV Shows (Sonarr)
-
-1. **Open Sonarr** (http://YOUR_IP:8989)
-2. Click **Add New** (the + icon)
-3. Search for your TV show
-4. Click on the show from search results
-5. Configure:
-   - **Root Folder**: `/data/medialibrary/tv`
-   - **Quality Profile**: Your preference
-   - **Monitor**: Choose what to monitor (All Episodes, Future Episodes, etc.)
-   - **Season Folder**: Yes (recommended)
-6. Click **Add**
-
-**What happens:**
-- Sonarr monitors for new episodes
-- Automatically searches and downloads new episodes as they air
-- **Automatically imports** episodes to `/data/medialibrary/tv/Show Name/Season XX/`
-- Jellyfin picks them up automatically
-
-### 🔧 What To Do If You Already Downloaded Through Deluge
-
-If you've already downloaded something directly through Deluge:
-
-1. **Add the movie/show to Radarr/Sonarr first** (follow steps above)
-2. Go to Radarr/Sonarr → **Wanted** → **Manual Import**
-3. Select `/data/downloads/torrents/movies` or `/data/downloads/torrents/tv`
-4. The app will scan and show available files
-5. Click **Import** on the files you want
-6. Wait a few minutes, then refresh Jellyfin
-
-**Or use the web interface:**
-- **Radarr**: Movie page → **Manual Import** → Select the file
-- **Sonarr**: Series page → **Manual Import** → Select episodes
-
-### 📝 Quick Reference
-
-| ❌ Wrong Way | ✅ Right Way |
-|-------------|-------------|
-| Open Deluge → Add torrent directly | Open Radarr/Sonarr → Add content → Let it handle the download |
-| Download completes → File sits in `/data/downloads/torrents/` | Download completes → Automatically imported to `/data/medialibrary/` |
-| Jellyfin never sees it | Jellyfin automatically scans and adds it |
-| Manual work required | Fully automated |
-
-**Remember:** Radarr and Sonarr are your media managers. Deluge is just the download tool they use. Always start with Radarr/Sonarr!
+1. Add the movie or show in HolyArrs first
+2. Open **Library** → **+** → **Import files by hand**
+3. Pick the folder in `/data/downloads/torrents` and click **Scan**
+4. Check the matches and choose **Copy or link** if the torrent is still seeding
+5. Click **Import**
 
 ---
 
 ## Troubleshooting
 
-### Prowlarr indexers not syncing to Sonarr/Radarr
-- Check that apps are enabled in Prowlarr: **Settings** → **Apps**
-- Verify API keys are correct
-- Trigger manual sync: Click **Sync App Indexers** in Prowlarr
-
-### Sonarr/Radarr can't connect to Deluge
+### HolyArrs can't connect to Deluge
 - Verify Deluge is running: `docker ps`
-- Check Deluge password is correct
-- Ensure Deluge is accessible via the VPN (gluetun) network
-- Use the host IP address, not `localhost`
+- Check the address is `http://localhost:8112` and the password is correct
+- Check the **Label** plugin is on
+- If the log says the Web UI is not attached to its daemon, see [Deluge Setup](#1-deluge-setup)
+
+### HolyArrs and Deluge are both offline
+- They lose their network if gluetun is recreated on its own, for example by Watchtower
+- Fix: `docker compose rm -sf gluetun deluge holyarrs && docker compose up -d`
 
 ### Downloads not importing to media library
+- Run the built-in check: `docker exec holyarrs /holyarrs doctor`
 - Check folder permissions: `/mnt/storage/medialibrary` and `/mnt/storage/downloads` should be accessible
-- Verify **Completed Download Handling** is enabled in Sonarr/Radarr (Settings → Download Clients)
-- Check Sonarr/Radarr logs for errors
+- Check logs: `docker logs holyarrs`
 
 ### Jellyfin not showing new media
 - Trigger manual scan: **Dashboard** → **Libraries** → **Scan All Libraries**
@@ -388,28 +215,11 @@ If you've already downloaded something directly through Deluge:
 
 ### Automatic Monitoring
 
-**For TV Shows (Sonarr):**
-- Add shows and set them to **Monitored**
-- Sonarr will automatically download new episodes as they air
-- Configure **Calendar** to see upcoming releases
-
-**For Movies (Radarr):**
-- Add movies to your **Wanted** list
-- Radarr will automatically search for and download them
-- Use **Discover** to find new movies
-
-### Quality Profiles
-
-Customize quality profiles in Sonarr/Radarr:
-- **Settings** → **Profiles** → **Quality Profiles**
-- Set preferred qualities (e.g., prefer 1080p over 720p)
-- Configure size limits and preferred formats
+Titles with **Keep up to date** on are checked against new releases every 15 minutes. Use the **Calendar** to see what's coming.
 
 ### Notifications
 
-Set up notifications for completed downloads:
-- **Sonarr/Radarr** → **Settings** → **Connect**
-- Add notification services (Discord, Pushover, Email, etc.)
+Set up **Alerts** in HolyArrs settings (Discord, Telegram, ntfy, Pushover, email and others).
 
 ---
 
@@ -417,10 +227,9 @@ Set up notifications for completed downloads:
 
 Your media automation stack is now configured:
 
-1. **Prowlarr** manages indexers and syncs them to Sonarr/Radarr
-2. **Sonarr/Radarr** automatically search for and grab TV/Movies
-3. **Deluge** downloads torrents through the VPN
-4. **Sonarr/Radarr** import completed downloads to the media library
-5. **Jellyfin** provides a beautiful interface to watch your media
+1. **HolyArrs** searches for movies and TV shows through the VPN
+2. **Deluge** downloads torrents through the VPN
+3. **HolyArrs** imports completed downloads to the media library
+4. **Jellyfin** provides a beautiful interface to watch your media
 
 Enjoy your automated media server! 🎬📺

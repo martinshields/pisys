@@ -295,6 +295,7 @@ Your Raspberry Pi has been configured with the following:
    cd /opt/media-docker
    docker compose up -d
    ```
+5. **Open HolyArrs right away** and create the owner account. The first visitor becomes the owner.
 
 ## Web Interfaces
 
@@ -303,9 +304,7 @@ Once services are running, access them at:
 | Service   | URL                              | Purpose                          |
 |-----------|----------------------------------|----------------------------------|
 | Jellyfin  | http://{{LOCAL_IP}}:8096         | Media streaming server           |
-| Sonarr    | http://{{LOCAL_IP}}:8989         | TV show automation               |
-| Radarr    | http://{{LOCAL_IP}}:7878         | Movie automation                 |
-| Portainer | http://{{LOCAL_IP}}:9000         | Docker container management      |
+| HolyArrs  | http://{{LOCAL_IP}}:6262         | Movie and TV automation (VPN)    |
 | Pi-hole   | http://{{LOCAL_IP}}/admin        | DNS ad-blocker                   |
 | Deluge    | http://{{LOCAL_IP}}:8112         | Torrent client (via gluetun VPN) |
 
@@ -324,10 +323,8 @@ Once services are running, access them at:
 - **gluetun**: VPN container (Private Internet Access)
 - **deluge**: Torrent client (running through gluetun network)
 - **jellyfin**: Media server
-- **sonarr**: TV show management
-- **radarr**: Movie management
+- **holyarrs**: Movie and TV management (running through gluetun network)
 - **pihole**: Network-wide ad blocking
-- **portainer**: Docker web UI
 - **watchtower**: Automatic container updates
 
 ## Useful Commands
@@ -444,9 +441,7 @@ echo "  5. Start services: cd $COMPOSE_PATH && docker compose up -d"
 echo ""
 echo "Web Interface Access (after starting services):"
 echo "  Jellyfin:  http://$LOCAL_IP:8096"
-echo "  Sonarr:    http://$LOCAL_IP:8989"
-echo "  Radarr:    http://$LOCAL_IP:7878"
-echo "  Portainer: http://$LOCAL_IP:9000"
+echo "  HolyArrs:  http://$LOCAL_IP:6262 (create the owner account right away)"
 echo "  Pi-hole:   http://$LOCAL_IP/admin"
 echo "  Deluge:    http://$LOCAL_IP:8112 (via gluetun)"
 echo ""

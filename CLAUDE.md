@@ -4,17 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a Raspberry Pi media server setup featuring a Docker Compose stack for automated media management with VPN protection. The stack includes torrent downloading (Deluge), media streaming (Jellyfin), automated TV/movie management (Sonarr/Radarr), network-wide ad blocking (Pi-hole), and container management (Portainer).
+This is a Raspberry Pi media server setup featuring a Docker Compose stack for automated media management with VPN protection. The stack includes torrent downloading (Deluge), media streaming (Jellyfin), automated TV/movie management (HolyArrs), and network-wide ad blocking (Pi-hole).
 
 ## Architecture
 
 ### Service Dependencies
-- **gluetun**: VPN container providing network isolation for Deluge
+- **gluetun**: VPN container providing network isolation for Deluge and HolyArrs
 - **deluge**: Torrent client running through gluetun's network stack (network_mode: "service:gluetun")
 - **jellyfin**: Media server exposed on port 8096
-- **sonarr/radarr**: Automation services for TV shows (8989) and movies (7878)
+- **holyarrs**: TV and movie automation with built-in indexers (port 6262), running through gluetun's network stack. Pinned to a version, so Watchtower does not update it
 - **pihole**: DNS/ad-blocker using host network mode
-- **portainer**: Web UI for Docker management (port 9000)
+- **portainer**: Commented out in docker-compose.yaml; uncomment to use (port 9000)
 - **watchtower**: Automatic container updates (daily checks)
 
 ### Volume Structure
@@ -28,12 +28,16 @@ The setup expects a mounted storage drive at `/mnt/storage` with this hierarchy:
 ```
 
 Local configuration directories are stored alongside docker-compose.yaml:
-- `./deluge-config`, `./jellyfin-config`, `./sonarr-config`, `./radarr-config`
+- `./deluge-config`, `./jellyfin-config`, `./holyarrs-config`
 - `./pihole/etc-pihole`, `./pihole/etc-dnsmasq.d`
-- `./portainer-data`, `./gluetun`
+- `./gluetun`
+
+Deluge and HolyArrs mount `/mnt/storage` as `/data`, so imports can be hardlinked. Jellyfin mounts only `medialibrary`, as `/media`. HolyArrs refuses Library folders nested inside each other, so movies go in `medialibrary/movies`, not directly in `medialibrary`.
 
 ### Network Configuration
-- Deluge shares gluetun's network namespace for VPN protection
+- Deluge and HolyArrs share gluetun's network namespace for VPN protection; their ports are published on gluetun
+- Never recreate gluetun on its own: Deluge and HolyArrs lose their network. Run `docker compose up -d` with no service name
+- HolyArrs reaches Deluge at `http://localhost:8112`
 - Deluge web UI is accessible through gluetun's network on port 8112
 - Pi-hole uses host networking to provide DNS services system-wide
 - All other services have dedicated port mappings
@@ -142,8 +146,6 @@ The setup includes custom zsh aliases in `alias_pi.zsh`:
 ## Service Access
 
 - Jellyfin: http://localhost:8096
-- Sonarr: http://localhost:8989
-- Radarr: http://localhost:7878
-- Portainer: http://localhost:9000
+- HolyArrs: http://localhost:6262
 - Pi-hole: http://localhost/admin
 - Deluge: Access via gluetun network (port 8112)

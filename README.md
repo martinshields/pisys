@@ -12,10 +12,9 @@ Fully automated setup for deploying a complete media server stack on Raspberry P
 
 ### Docker Services
 - **Jellyfin**: Media streaming server
-- **Sonarr/Radarr**: Automated TV show and movie management
+- **HolyArrs**: Automated TV show and movie management with built-in indexers, routed through the VPN
 - **Deluge**: Torrent client with VPN protection (gluetun)
 - **Pi-hole**: Network-wide ad blocking
-- **Portainer**: Docker container management UI
 - **Watchtower**: Automatic container updates
 
 ### Configurations
@@ -37,7 +36,7 @@ cd pisys
 ## Documentation
 
 - **[QUICKSTART.md](QUICKSTART.md)** - Complete deployment guide from start to finish
-- **[POSTINSTALL.md](POSTINSTALL.md)** - Detailed service configuration (Deluge, Prowlarr, Sonarr, Radarr, Jellyfin)
+- **[POSTINSTALL.md](POSTINSTALL.md)** - Detailed service configuration (Deluge, HolyArrs, Jellyfin)
 - **[CLAUDE.md](CLAUDE.md)** - Architecture overview and technical reference
 - **setupcomplete.md** - Generated after installation with your specific IP addresses
 
@@ -52,12 +51,12 @@ cd pisys
 ## Features
 
 ✅ **Fully Automated** - Single script deployment with interactive prompts
-✅ **VPN Protected** - All torrent traffic routed through VPN (gluetun + Deluge)
-✅ **Media Automation** - Sonarr/Radarr automatically grab and organize media
-✅ **Unified Indexing** - Prowlarr manages all torrent sites in one place
-✅ **Beautiful UI** - Jellyfin for streaming, Portainer for Docker management
+✅ **VPN Protected** - Torrents and searches routed through VPN (gluetun + Deluge + HolyArrs)
+✅ **Media Automation** - HolyArrs automatically grabs and organizes media
+✅ **Unified Indexing** - Torrent sites are built into HolyArrs, no Prowlarr needed
+✅ **Beautiful UI** - Jellyfin for streaming, lazydocker for Docker management
 ✅ **Ad Blocking** - Pi-hole for network-wide ad and tracker blocking
-✅ **Auto Updates** - Watchtower keeps containers up to date
+✅ **Auto Updates** - Watchtower keeps containers up to date (HolyArrs is pinned to a version)
 ✅ **Persistent Storage** - Systemd service ensures folder structure on boot
 ✅ **Developer Friendly** - Custom neovim, zsh, lazygit, lazydocker configs
 
@@ -80,7 +79,7 @@ pisys/
 
 **Location:** `/opt/media-docker/`
 
-**Services:** gluetun → deluge → sonarr → radarr → prowlarr → jellyfin → portainer → watchtower → pihole
+**Services:** gluetun → deluge → holyarrs → jellyfin → watchtower → pihole
 
 **Storage:** `/mnt/storage/` with organized downloads/ and medialibrary/ structure
 
