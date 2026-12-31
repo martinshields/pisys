@@ -19,8 +19,8 @@ detect_pkg_mgr() {
 pkg_install() {
     detect_pkg_mgr
     case "$PKG_MGR" in
-        pacman) pkg_install "$@" ;;
-        apt) pkg_install && -y "$@" ;;
+        pacman) sudo pacman -S --needed --noconfirm "$@" ;;
+        apt) sudo apt-get update && sudo apt-get install -y "$@" ;;
         apk) sudo apk add "$@" ;;
         *) echo "No known package manager found; please install: $*" >&2; return 1 ;;
     esac
@@ -57,7 +57,7 @@ fi
 
 # Update and install Samba
 echo "Updating package list and installing Samba..."
-pkg_install && -y samba samba
+pkg_install samba
 
 # Check if Samba installed successfully
 if ! command -v smbd &> /dev/null; then

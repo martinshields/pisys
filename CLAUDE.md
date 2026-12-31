@@ -71,7 +71,7 @@ docker compose pull && docker compose up -d
 udisksctl mount -b /dev/sdb1
 
 # Run initial folder setup (creates directory structure, sets permissions)
-./scripts/pi-foldersetup.sh
+./configs/pi-foldersetup.sh
 
 # Manually repair folder structure
 sudo /usr/local/bin/repair_storage_structure.sh
@@ -107,7 +107,7 @@ After running the script:
 
 ### Manual Setup
 1. Ensure external storage is mounted at `/mnt/storage`
-2. Run `./scripts/pi-foldersetup.sh` to create folder structure and set permissions
+2. Run `./configs/pi-foldersetup.sh` to create folder structure and set permissions
 3. Update `docker-compose.yaml` with VPN credentials (OPENVPN_USER, OPENVPN_PASSWORD)
 4. Change Pi-hole web password (WEBPASSWORD)
 5. Deploy: `docker compose up -d`
